@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>SIPMA | Sistem Absensi & Kedisiplinan Taruna/i SMK MAESTRO</title>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome untuk Ikon -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- Library QR Code Scanner -->
+    <script
+      src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"
+      type="text/javascript"
+    ></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+            colors: {
+              brand: {
+                50: "#ecfdf5",
+                100: "#d1fae5",
+                500: "#10b981",
+                600: "#059669",
+                700: "#047857",
+                900: "#064e3b",
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      body {
+        -webkit-tap-highlight-color: transparent;
+        background-color: #f8fafc;
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      #reader {
+        border: none !important;
+        border-radius: 1rem;
+        overflow: hidden;
+        background: #0f172a;
+        width: 100% !important;
+      }
+      #reader video {
+        width: 100% !important;
+        height: auto !important;
+        object-fit: cover !important;
+        border-radius: 0.75rem;
+      }
+      #reader__scan_region {
+        background: #0f172a;
+      }
+      #reader__dashboard_section_csr button {
+        background-color: #059669 !important;
+        color: white !important;
+        border: none !important;
+        padding: 8px 16px !important;
+        border-radius: 0.5rem !important;
+        font-size: 0.875rem !important;
+        font-weight: 600 !important;
+        margin-top: 8px !important;
+        cursor: pointer;
+      }
+      #reader__dashboard_section_swaplink {
+        color: #10b981 !important;
+        text-decoration: none !important;
+        font-size: 0.8rem !important;
+        margin-top: 6px !important;
+        display: inline-block;
+      }
+      .fade-in {
+        animation: fadeIn 0.25s ease-out forwards;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  <style>.kartu-kelas { content-visibility: auto; contain-intrinsic-size: auto 260px; }
+/* Perbaikan keterbacaan & ukuran sentuh */
+.text-\[9px\] { font-size: 11px !important; }
+.text-\[10px\] { font-size: 12px !important; }
+.text-\[11px\] { font-size: 13px !important; }
+.text-xs { font-size: 13px !important; line-height: 1.15rem !important; }
+.bg-white .text-slate-400 { color: #64748b; }
+.bg-white .text-slate-500 { color: #475569; }
+.nav-btn { min-height: 56px; }
+.nav-btn > i { height: 24px; line-height: 24px; }
+.nav-btn > i.fa-qrcode { font-size: 22px; }
+.nav-btn.text-slate-400 { color: #475569 !important; }
+.nav-btn.text-brand-600 { color: #065f46 !important; }
+.tombol-absen { width: 44px !important; height: 44px !important; font-size: 15px !important; }
+.tombol-sentuh { min-height: 44px; min-width: 44px; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #10b981; outline-offset: 2px; }
+</style>
+</head>
+  <body class="text-slate-800 antialiased select-none pb-28 md:pb-8">
+    <!-- NOTIFIKASI TOAST MENGAMBANG -->
+    <div
+      id="toast-container"
+      class="fixed top-6 right-1/2 translate-x-1/2 md:right-6 md:translate-x-0 z-50 w-11/12 max-w-sm pointer-events-none transition-all duration-300 opacity-0 -translate-y-4"
+    >
+      <div
+        id="toast-box"
+        class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700/50"
+      >
+        <i
+          id="toast-icon"
+          class="fa-solid fa-circle-check text-emerald-400 text-lg"
+        ></i>
+        <div class="flex-1">
+          <p
+            id="toast-title"
+            class="text-xs font-bold uppercase tracking-wider text-slate-300"
+          >
+            Berhasil
+          </p>
+          <p id="toast-message" class="text-sm font-medium leading-snug">
+            Data berhasil disimpan.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- WRAPPER UTAMA -->
+    <div class="min-h-screen flex flex-col md:flex-row bg-slate-100">
+      <!-- SIDEBAR NAVIGASI (Hanya Muncul di Tablet / Laptop) -->
+      <aside
+        class="hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-30 shadow-xs"
+      >
+        <div
+          class="bg-[#065f46] text-white p-6"
+        >
+          <div class="flex items-center gap-3">
+            <img src="assets/logo-smk-maestro.png" alt="Logo SMK Maestro" class="w-14 h-14 object-contain shrink-0 drop-shadow-md" />
+            <div>
+              <h1 class="text-xl font-extrabold tracking-tight">SIPMA</h1>
+              <p class="text-[11px] text-emerald-100 font-medium leading-tight">
+                Sistem Absensi & Kedisiplinan Taruna/i SMK MAESTRO
+              </p>
+            </div>
+          </div>
+          <div
+            class="mt-5 pt-4 border-t border-white/15 flex items-center justify-between"
+          >
+            <span id="sidebar-date" class="text-xs text-emerald-50 font-medium"
+              >Memuat...</span
+            >
+            <span
+              id="sidebar-clock"
+              class="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-lg"
+              >00:00</span
+            >
+          </div>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-1.5">
+          <p
+            class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2"
+          >
+            Menu Utama
+          </p>
+          <button
+            onclick="pindahTab('beranda')"
+            id="side-beranda"
+            class="side-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold bg-brand-50 text-brand-700 transition"
+          >
+            <i class="fa-solid fa-house w-5 text-center"></i>
+            <span>Beranda</span>
+          </button>
+          <button
+            onclick="bukaScanner('gerbang')"
+            id="side-scanner"
+            class="side-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition"
+          >
+            <i class="fa-solid fa-qrcode w-5 text-center"></i>
+            <span>Scanner QR & Pos</span>
+          </button>
+          <button
+            onclick="pindahTab('sanksi')"
+            id="side-sanksi"
+            class="side-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition"
+          >
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-gavel w-5 text-center"></i>
+              <span>Eksekusi Sanksi</span>
+            </div>
+            <span
+              id="side-badge-sanksi"
+              class="hidden text-[10px] font-extrabold bg-rose-100 text-rose-600 px-2 py-0.5 rounded-full"
+              >0</span
+            >
+          </button>
+          <button
+            onclick="pindahTab('jadwal')"
+            id="side-jadwal"
+            class="side-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition"
+          >
+            <i class="fa-solid fa-business-time w-5 text-center"></i>
+            <span>Pengaturan Jadwal Absensi</span>
+          </button>
+          <button
+            onclick="pindahTab('rekap')"
+            id="side-rekap"
+            class="side-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition"
+          >
+            <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+            <span>Rekap & Laporan</span>
+          </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100">
+          <div
+            class="bg-slate-50 rounded-xl p-3 border border-slate-200/60 flex items-center gap-2.5"
+          >
+            <span
+              class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"
+            ></span>
+            <span class="text-xs font-semibold text-slate-600"
+              >Penyimpanan Lokal Aktif</span
+            >
+          </div>
+        </div>
+      </aside>
+
+      <!-- AREA KONTEN UTAMA -->
+      <div class="flex-1 md:pl-64 lg:pl-72 flex flex-col min-h-screen">
+        <!-- TOP APP BAR (Hanya Muncul di Tampilan HP) -->
+        <header
+          class="md:hidden bg-[#065f46] text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-md sticky top-0 z-30"
+        >
+          <div class="flex justify-between items-center">
+            <div>
+              <div class="flex items-center gap-2">
+                <img src="assets/logo-smk-maestro.png" alt="Logo SMK Maestro" class="w-11 h-11 object-contain shrink-0 drop-shadow-md" />
+                <div>
+                  <h1 class="text-lg font-extrabold tracking-tight leading-none">
+                    SIPMA
+                  </h1>
+                  <p class="text-[10px] text-emerald-100 font-medium mt-0.5 leading-tight">
+                    Sistem Absensi & Kedisiplinan Taruna/i SMK MAESTRO
+                  </p>
+                </div>
+              </div>
+              <p
+                id="header-date"
+                class="text-xs text-emerald-100 mt-1 font-medium"
+              >
+                Memuat tanggal...
+              </p>
+            </div>
+            <div class="text-right">
+              <span
+                id="live-clock"
+                class="text-sm font-bold bg-white/15 px-3 py-1 rounded-full backdrop-blur-sm border border-white/20"
+              >
+                00:00
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <!-- TOP HEADER BAR KHUSUS DESKTOP -->
+        <div
+          class="hidden md:flex items-center justify-between bg-white border-b border-slate-200 px-8 py-4 sticky top-0 z-20"
+        >
+          <div>
+            <h2
+              id="desktop-page-title"
+              class="text-lg font-extrabold text-slate-800"
+            >
+              Beranda
+            </h2>
+            <p class="text-xs text-slate-500">
+              Pantau kehadiran, keterlambatan gerbang, dan rekap kelas secara
+              real-time
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button
+              onclick="bukaScanner('gerbang')"
+              class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition flex items-center gap-2"
+            >
+              <i class="fa-solid fa-qrcode"></i> Buka Scanner QR
+            </button>
+          </div>
+        </div>
+
+        <!-- KONTEN UTAMA -->
+        <main
+          id="app-content"
+          class="flex-1 w-full max-w-md md:max-w-6xl mx-auto px-4 md:px-8 pt-5 md:pt-7 space-y-5"
+        >
+          <!-- Halaman dari folder pages/ dimuat oleh js/loader.js -->
+          <div id="sipma-memuat" class="py-16 text-center text-sm font-semibold text-slate-500">
+            <i class="fa-solid fa-spinner fa-spin mr-2"></i> Memuat halaman SIPMA...
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- MODAL IZIN MANUAL -->
+    <div
+      id="izin-manual-modal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl fade-in relative space-y-4"
+      >
+        <div
+          class="flex justify-between items-center border-b border-slate-100 pb-3"
+        >
+          <div class="flex items-center gap-2.5">
+            <span
+              class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-base"
+            >
+              <i class="fa-solid fa-file-pen"></i>
+            </span>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-800">
+                Input Izin / Keterangan
+              </h3>
+              <p class="text-[11px] text-slate-500">
+                Catat siswa berhalangan hadir secara manual
+              </p>
+            </div>
+          </div>
+          <button
+            onclick="tutupModalIzinManual()"
+            class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="space-y-3 text-left">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >1. Pilih Kelas</label
+            >
+            <select
+              id="izin-kelas-select"
+              onchange="updateSaranSiswaIzin()"
+              class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            >
+              <option value="X MP 1">Kelas X MP 1</option>
+              <option value="X MP 2">Kelas X MP 2</option>
+              <option value="X MP 3">Kelas X MP 3</option>
+              <option value="X TKJ/RPL">Kelas X TKJ/RPL</option>
+              <option value="X DKV">Kelas X DKV</option>
+              <option value="X Farmasi">Kelas X Farmasi</option>
+              <option value="X AKT">Kelas X AKT</option>
+              <option value="XI MP 1">Kelas XI MP 1</option>
+              <option value="XI MP 2">Kelas XI MP 2</option>
+              <option value="XI MP 3">Kelas XI MP 3</option>
+              <option value="XI TKJ">Kelas XI TKJ</option>
+              <option value="XI DKV">Kelas XI DKV</option>
+              <option value="XI RPL">Kelas XI RPL</option>
+              <option value="XI Farmasi">Kelas XI Farmasi</option>
+              <option value="XI AKT 1">Kelas XI AKT 1</option>
+              <option value="XI AKT 2">Kelas XI AKT 2</option>
+              <option value="XII MP 1">Kelas XII MP 1</option>
+              <option value="XII MP 2">Kelas XII MP 2</option>
+              <option value="XII MP 3">Kelas XII MP 3</option>
+              <option value="XII TKJ">Kelas XII TKJ</option>
+              <option value="XII RPL">Kelas XII RPL</option>
+              <option value="XII DKV">Kelas XII DKV</option>
+              <option value="XII Farmasi">Kelas XII Farmasi</option>
+              <option value="XII AKT">Kelas XII AKT</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >2. Tulis Nama Siswa</label
+            >
+            <input
+              type="text"
+              id="izin-nama-input"
+              list="izin-siswa-datalist"
+              placeholder="Ketik nama lengkap siswa..."
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+            <datalist id="izin-siswa-datalist"></datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >3. Jenis Ketidakhadiran</label
+            >
+            <div class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input
+                  type="radio"
+                  name="izin-jenis"
+                  value="Izin"
+                  checked
+                  class="peer hidden"
+                />
+                <div
+                  class="text-center py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 transition"
+                >
+                  Izin
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input
+                  type="radio"
+                  name="izin-jenis"
+                  value="Sakit"
+                  class="peer hidden"
+                />
+                <div
+                  class="text-center py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 transition"
+                >
+                  Sakit
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input
+                  type="radio"
+                  name="izin-jenis"
+                  value="Alpa"
+                  class="peer hidden"
+                />
+                <div
+                  class="text-center py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition"
+                >
+                  Alpa
+                </div>
+              </label>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >4. Alasan / Keterangan Manual</label
+            >
+            <textarea
+              id="izin-alasan-input"
+              rows="2"
+              placeholder="Contoh: Izin acara keluarga / Ada surat dokter..."
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            ></textarea>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button
+            onclick="tutupModalIzinManual()"
+            class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+          >
+            Batal
+          </button>
+          <button
+            onclick="simpanIzinManual()"
+            class="py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition"
+          >
+            Simpan Data
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DETAIL SANKSI (IKON MATA) -->
+    <div
+      id="detail-sanksi-modal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl fade-in space-y-4"
+      >
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-rose-100 text-rose-700">
+              Detail Pelanggaran
+            </span>
+            <h3 id="detail-sanksi-nama" class="text-base font-extrabold text-slate-800 mt-1">
+              Nama Siswa
+            </h3>
+            <p id="detail-sanksi-kelas" class="text-xs text-slate-500">
+              Kelas • NIS
+            </p>
+          </div>
+          <button
+            onclick="tutupModalDetailSanksi()"
+            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs transition"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-amber-800">Durasi Keterlambatan</p>
+              <p id="detail-sanksi-jam" class="text-[11px] text-amber-700/80 mt-0.5">
+                Scan Gerbang: - (Batas: -)
+              </p>
+            </div>
+            <span
+              id="detail-sanksi-menit"
+              class="px-2.5 py-1 rounded-xl bg-amber-600 text-white font-extrabold text-xs shrink-0"
+            >
+              0 Menit
+            </span>
+          </div>
+
+          <div id="detail-sanksi-atribut-box" class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <p class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-shirt text-slate-500"></i>
+              <span>Kelengkapan Atribut</span>
+            </p>
+            <div id="detail-sanksi-atribut-list" class="text-xs text-slate-600 leading-relaxed">
+              Lengkap
+            </div>
+          </div>
+        </div>
+
+        <button
+          onclick="tutupModalDetailSanksi()"
+          class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL RESET -->
+    <div
+      id="reset-modal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl fade-in"
+      >
+        <div
+          class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto mb-3"
+        >
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 class="text-base font-extrabold text-slate-800">
+          Reset Data Hari Ini?
+        </h3>
+        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+          Semua catatan keterlambatan gerbang dan absensi kelas hari ini akan
+          dikosongkan kembali.
+        </p>
+        <div class="grid grid-cols-2 gap-2.5 mt-5">
+          <button
+            onclick="tutupModalReset()"
+            class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+          >
+            Batal
+          </button>
+          <button
+            onclick="eksekusiReset()"
+            class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition"
+          >
+            Ya, Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR (Hanya Muncul di Tampilan HP) -->
+    <nav
+      class="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-2 flex justify-around items-center z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.03)]"
+    >
+      <button
+        onclick="pindahTab('beranda')"
+        id="nav-beranda"
+        class="nav-btn flex flex-col items-center justify-center w-14 py-1 text-brand-600 transition"
+      >
+        <i class="fa-solid fa-house text-base mb-1"></i>
+        <span class="text-[10px] font-bold">Beranda</span>
+      </button>
+      <button
+        onclick="pindahTab('sanksi')"
+        id="nav-sanksi"
+        class="nav-btn relative flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-600 transition"
+      >
+        <span
+          id="nav-badge-sanksi"
+          class="hidden absolute top-0.5 right-2.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-extrabold flex items-center justify-center"
+          >0</span
+        >
+        <i class="fa-solid fa-gavel text-base mb-1"></i>
+        <span class="text-[10px] font-bold">Sanksi</span>
+      </button>
+      <button
+        onclick="bukaScanner('gerbang')"
+        id="nav-scanner"
+        class="nav-btn flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-600 transition"
+      >
+        <i class="fa-solid fa-qrcode text-base mb-1"></i>
+        <span class="text-[10px] font-bold">Scan QR</span>
+      </button>
+      <button
+        onclick="pindahTab('jadwal')"
+        id="nav-jadwal"
+        class="nav-btn flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-600 transition"
+      >
+        <i class="fa-solid fa-business-time text-base mb-1"></i>
+        <span class="text-[10px] font-bold">Jadwal</span>
+      </button>
+      <button
+        onclick="pindahTab('rekap')"
+        id="nav-rekap"
+        class="nav-btn flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-600 transition"
+      >
+        <i class="fa-solid fa-chart-pie text-base mb-1"></i>
+        <span class="text-[10px] font-bold">Rekap</span>
+      </button>
+    </nav>
+
+    <!-- MODAL KELOLA SISWA -->
+    <div id="siswa-modal" class="hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-sm p-4 flex items-center justify-center">
+      <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-slate-800">Kelola Siswa</h2>
+          <button onclick="tutupKelolaSiswa()" class="text-slate-400 text-xl" aria-label="Tutup">&times;</button>
+        </div>
+        <p id="siswa-info-ganda" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+        <input id="siswa-nis" oninput="cekNisGanda()" placeholder="NIS" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm disabled:bg-slate-100" />
+        <p id="siswa-peringatan" class="hidden text-xs font-bold text-rose-700"></p>
+        <input id="siswa-nama" placeholder="Nama siswa" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+        <input id="siswa-kelas" list="siswa-kelas-list" placeholder="Kelas, contoh: X MP 1" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+        <datalist id="siswa-kelas-list"></datalist>
+        <div class="flex gap-2">
+          <button id="siswa-simpan" onclick="simpanSiswa()" class="flex-1 bg-emerald-600 text-white rounded-xl py-2.5 text-sm font-bold">Tambah Siswa</button>
+          <button onclick="resetFormSiswa()" class="px-4 bg-slate-100 text-slate-600 rounded-xl text-sm font-bold">Batal</button>
+        </div>
+        <button onclick="downloadRiwayat()" class="w-full border border-brand-200 text-brand-700 rounded-xl py-2 text-xs font-bold">Unduh Riwayat Semua Hari (CSV)</button>
+        <input id="siswa-cari" oninput="renderKelolaSiswa()" placeholder="Cari nama, NIS, atau kelas" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+        <div id="siswa-daftar" class="divide-y divide-slate-100"></div>
+      </div>
+    </div>
+
+    <!-- SCRIPT JAVASCRIPT: loader.js memuat halaman lalu shared.js, api-client.js, dan js/pages/*.js -->
+    <script src="js/loader.js"></script>
+  </body>
+</html>

@@ -1,0 +1,84 @@
+<!-- HALAMAN: Rekap & Laporan -->
+<!-- Fragmen ini dimuat oleh js/loader.js ke dalam <main id="app-content"> pada index.html. -->
+<!-- Logika halaman: js/pages/rekap-laporan.js -->
+<!-- TAB 4: REKAP -->
+<section id="view-rekap" class="hidden fade-in space-y-4">
+  <div
+    class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70 space-y-3"
+  >
+    <div class="flex justify-between items-center">
+      <div>
+        <h2 class="text-base font-extrabold text-slate-800">
+          Rekap Laporan per Kelas
+        </h2>
+        <p class="text-xs text-slate-500">
+          Data dikelompokkan terpisah per kelas
+        </p>
+      </div>
+      <button onclick="bukaKelolaSiswa()" class="tombol-sentuh whitespace-nowrap text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-3 py-2 rounded-xl">
+    <i class="fa-solid fa-users mr-1"></i>Siswa
+  </button>
+  <button
+        onclick="bukaModalReset()"
+        class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-2 rounded-xl transition"
+      >
+        <i class="fa-solid fa-rotate-left mr-1"></i>Reset
+      </button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <select
+        id="filter-rekap-kelas"
+        onchange="renderRekap()"
+        class="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500"
+      >
+        <option value="SEMUA">Semua Kelas (Terpisah)</option>
+        <option value="X MP 1">X MP 1</option>
+        <option value="X MP 2">X MP 2</option>
+        <option value="X MP 3">X MP 3</option>
+        <option value="X TKJ/RPL">X TKJ/RPL</option>
+        <option value="X DKV">X DKV</option>
+        <option value="X Farmasi">X Farmasi</option>
+        <option value="X AKT">X AKT</option>
+        <option value="XI MP 1">XI MP 1</option>
+        <option value="XI MP 2">XI MP 2</option>
+        <option value="XI MP 3">XI MP 3</option>
+        <option value="XI TKJ">XI TKJ</option>
+        <option value="XI DKV">XI DKV</option>
+        <option value="XI RPL">XI RPL</option>
+        <option value="XI Farmasi">XI Farmasi</option>
+        <option value="XI AKT 1">XI AKT 1</option>
+        <option value="XI AKT 2">XI AKT 2</option>
+        <option value="XII MP 1">XII MP 1</option>
+        <option value="XII MP 2">XII MP 2</option>
+        <option value="XII MP 3">XII MP 3</option>
+        <option value="XII TKJ">XII TKJ</option>
+        <option value="XII RPL">XII RPL</option>
+        <option value="XII DKV">XII DKV</option>
+        <option value="XII Farmasi">XII Farmasi</option>
+        <option value="XII AKT">XII AKT</option>
+      </select>
+      <select
+        id="filter-rekap-status"
+        onchange="renderRekap()"
+        class="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500"
+      >
+        <option value="SEMUA">Semua Status</option>
+        <option value="Hadir">Hadir Tepat Waktu</option>
+        <option value="Terlambat">Terlambat Gerbang</option>
+        <option value="SIA">Sakit / Izin / Alpa</option>
+        <option value="Belum Dicek">Belum Dicek</option>
+      </select>
+    </div>
+    <button
+      onclick="downloadCSV('SEMUA')"
+      class="w-full bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-xs py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+    >
+      <i class="fa-solid fa-file-excel text-sm"></i>
+      Download Semua Laporan (.CSV / Excel)
+    </button>
+  </div>
+  <div
+    id="rekap-grouped-container"
+    class="grid grid-cols-1 lg:grid-cols-2 gap-4"
+  ></div>
+</section>

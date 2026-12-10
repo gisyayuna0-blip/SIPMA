@@ -1,0 +1,260 @@
+<!-- HALAMAN: Scanner QR & Pos -->
+<!-- Fragmen ini dimuat oleh js/loader.js ke dalam <main id="app-content"> pada index.html. -->
+<!-- Logika halaman: js/pages/scanner-qr.js -->
+<!-- TAB 2: SCANNER -->
+<section id="view-scanner" class="hidden fade-in space-y-4">
+  <div
+    class="flex items-center justify-between bg-white p-3.5 md:p-4 rounded-2xl shadow-sm border border-slate-200/70"
+  >
+    <div class="flex items-center gap-3">
+      <div
+        id="scanner-badge-icon"
+        class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg"
+      >
+        <i class="fa-solid fa-torii-gate"></i>
+      </div>
+      <div>
+        <h2
+          id="scanner-title"
+          class="text-sm md:text-base font-extrabold text-slate-800"
+        >
+          Piket Gerbang
+        </h2>
+        <p id="scanner-subtitle" class="text-xs text-slate-500">
+          Arahkan kamera ke kartu QR siswa
+        </p>
+      </div>
+    </div>
+    <button
+      id="btn-switch-mode"
+      onclick="toggleModeScanner()"
+      class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl transition"
+    >
+      Ganti Pos
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <div
+      class="lg:col-span-5 bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70"
+    >
+      <div id="reader" class="w-full"></div>
+      <div class="mt-3 pt-3 border-t border-slate-100">
+        <p class="text-[11px] font-semibold text-slate-400 mb-2">
+          <i class="fa-solid fa-keyboard mr-1"></i> Input Manual /
+          Simulasi Tanpa Kamera:
+        </p>
+        <div class="flex gap-2">
+          <input
+            type="text"
+            id="manual-nis-input"
+            placeholder="Ketik NIS (cth: 1001)..."
+            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-500"
+          />
+          <button
+            onclick="handleManualScan()"
+            class="bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-sm px-4 py-2.5 rounded-xl transition shadow-sm"
+          >
+            Scan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 space-y-4">
+      <div
+        id="osis-class-selector"
+        class="hidden bg-brand-50/70 p-3.5 rounded-2xl border border-brand-100"
+      >
+        <label
+          for="select-kelas-osis"
+          class="block text-xs font-bold text-brand-900 mb-1.5"
+        >
+          <i class="fa-solid fa-door-open mr-1"></i> Pilih Kelas yang
+          Sedang Dicek:
+        </label>
+        <select
+          id="select-kelas-osis"
+          onchange="renderDaftarSiswaKelas()"
+          class="w-full bg-white border border-brand-200 text-slate-800 text-sm font-semibold rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500"
+        >
+          <option value="X MP 1">Kelas X MP 1</option>
+          <option value="X MP 2">Kelas X MP 2</option>
+          <option value="X MP 3">Kelas X MP 3</option>
+          <option value="X TKJ/RPL">Kelas X TKJ/RPL</option>
+          <option value="X DKV">Kelas X DKV</option>
+          <option value="X Farmasi">Kelas X Farmasi</option>
+          <option value="X AKT">Kelas X AKT</option>
+          <option value="XI MP 1">Kelas XI MP 1</option>
+          <option value="XI MP 2">Kelas XI MP 2</option>
+          <option value="XI MP 3">Kelas XI MP 3</option>
+          <option value="XI TKJ">Kelas XI TKJ</option>
+          <option value="XI DKV">Kelas XI DKV</option>
+          <option value="XI RPL">Kelas XI RPL</option>
+          <option value="XI Farmasi">Kelas XI Farmasi</option>
+          <option value="XI AKT 1">Kelas XI AKT 1</option>
+          <option value="XI AKT 2">Kelas XI AKT 2</option>
+          <option value="XII MP 1">Kelas XII MP 1</option>
+          <option value="XII MP 2">Kelas XII MP 2</option>
+          <option value="XII MP 3">Kelas XII MP 3</option>
+          <option value="XII TKJ">Kelas XII TKJ</option>
+          <option value="XII RPL">Kelas XII RPL</option>
+          <option value="XII DKV">Kelas XII DKV</option>
+          <option value="XII Farmasi">Kelas XII Farmasi</option>
+          <option value="XII AKT">Kelas XII AKT</option>
+        </select>
+      </div>
+
+      <div
+        id="atribut-section"
+        class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70 space-y-3"
+      >
+        <div class="flex items-center gap-2">
+          <span
+            class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-sm"
+          >
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </span>
+          <div>
+            <h3
+              class="text-xs font-extrabold uppercase tracking-wider text-slate-800"
+            >
+              Pelanggaran Atribut Gerbang
+            </h3>
+            <p class="text-[10px] text-slate-500">
+              Pilih kelengkapan yang tidak sesuai sebelum/saat scan
+            </p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <label
+            class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 cursor-pointer text-xs font-semibold text-slate-700"
+          >
+            <input
+              type="checkbox"
+              name="atribut-pelanggaran"
+              value="Tidak memakai volet"
+              class="w-4 h-4 accent-brand-600 rounded border-slate-300"
+            />
+            <span>Tidak memakai volet</span>
+          </label>
+          <label
+            class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 cursor-pointer text-xs font-semibold text-slate-700"
+          >
+            <input
+              type="checkbox"
+              name="atribut-pelanggaran"
+              value="Tidak memakai baret"
+              class="w-4 h-4 accent-brand-600 rounded border-slate-300"
+            />
+            <span>Tidak memakai baret</span>
+          </label>
+          <label
+            class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 cursor-pointer text-xs font-semibold text-slate-700"
+          >
+            <input
+              type="checkbox"
+              name="atribut-pelanggaran"
+              value="Tidak memakai ciput (dalaman hijab)"
+              class="w-4 h-4 accent-brand-600 rounded border-slate-300"
+            />
+            <span>Tidak memakai ciput/dalaman hijab</span>
+          </label>
+          <label
+            class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 cursor-pointer text-xs font-semibold text-slate-700"
+          >
+            <input
+              type="checkbox"
+              name="atribut-pelanggaran"
+              value="Tidak memakai pantofel"
+              class="w-4 h-4 accent-brand-600 rounded border-slate-300"
+            />
+            <span>Tidak memakai pantofel</span>
+          </label>
+          <label
+            class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 cursor-pointer text-xs font-semibold text-slate-700"
+          >
+            <input
+              type="checkbox"
+              name="atribut-pelanggaran"
+              value="Tidak memakai dasi"
+              class="w-4 h-4 accent-brand-600 rounded border-slate-300"
+            />
+            <span>Tidak memakai dasi</span>
+          </label>
+          <label
+            class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 cursor-pointer text-xs font-semibold text-slate-700"
+          >
+            <input
+              type="checkbox"
+              name="atribut-pelanggaran"
+              value="Kaos kaki tidak sesuai"
+              class="w-4 h-4 accent-brand-600 rounded border-slate-300"
+            />
+            <span>Kaos kaki Tidak sesuai</span>
+          </label>
+          <label
+            class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 cursor-pointer text-xs font-semibold text-slate-700"
+          >
+            <input
+              type="checkbox"
+              name="atribut-pelanggaran"
+              value="Tidak memakai kaos kaki"
+              class="w-4 h-4 accent-brand-600 rounded border-slate-300"
+            />
+            <span>Tidak memakai kaos kaki</span>
+          </label>
+          <label
+            class="sm:col-span-2 flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 cursor-pointer text-xs font-semibold text-slate-700"
+          >
+            <input
+              type="checkbox"
+              name="atribut-pelanggaran"
+              value="Tidak memakai sabuk/ikat pinggang"
+              class="w-4 h-4 accent-brand-600 rounded border-slate-300"
+            />
+            <span>Tidak memakai sabuk / ikat pinggang</span>
+          </label>
+        </div>
+      </div>
+
+      <div
+        id="osis-student-list-card"
+        class="hidden bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70"
+      >
+        <div class="flex justify-between items-center mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">
+              Daftar Siswa Kelas
+            </h3>
+            <p class="text-[11px] text-slate-500">
+              Siswa telat di gerbang otomatis tertandai.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              onclick="
+                bukaModalIzinManual(
+                  document.getElementById('select-kelas-osis').value,
+                )
+              "
+              class="tombol-sentuh whitespace-nowrap text-[11px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-lg transition"
+            >
+              <i class="fa-solid fa-pen-to-square mr-1"></i>+ Izin
+              Manual
+            </button>
+            <span
+              id="kelas-progress-badge"
+              class="text-xs font-bold bg-brand-50 text-brand-700 px-2.5 py-1 rounded-lg"
+              >0/0</span
+            >
+          </div>
+        </div>
+        <div
+          id="osis-student-list"
+          class="divide-y divide-slate-100"
+        ></div>
+      </div>
+    </div>
+  </div>
+</section>

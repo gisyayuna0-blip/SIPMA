@@ -1,0 +1,75 @@
+<!-- HALAMAN: Eksekusi Sanksi -->
+<!-- Fragmen ini dimuat oleh js/loader.js ke dalam <main id="app-content"> pada index.html. -->
+<!-- Logika halaman: js/pages/eksekusi-sanksi.js -->
+<!-- TAB BARU: POS 2 EKSEKUSI SANKSI / TINDAK LANJUT -->
+<section id="view-sanksi" class="hidden fade-in space-y-4">
+  <!-- Header Pos 2 -->
+  <div
+    class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-200/70 space-y-4"
+  >
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div
+          class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg shrink-0"
+        >
+          <i class="fa-solid fa-gavel"></i>
+        </div>
+        <div>
+          <span
+            class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-rose-100 text-rose-700"
+            >POS 2 • SANKSI</span
+          >
+          <h2
+            class="text-base md:text-lg font-extrabold text-slate-800 mt-0.5"
+          >
+            Eksekusi Sanksi / Tindak Lanjut
+          </h2>
+          <p class="text-xs text-slate-500">
+            Pantau daftar siswa terlambat & tandai sanksi yang sudah
+            selesai.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DUA TAB SEDERHANA DI BAGIAN ATAS -->
+    <div
+      class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-xl border border-slate-200/60"
+    >
+      <button
+        onclick="gantiSubTabSanksi('belum')"
+        id="subtab-sanksi-belum"
+        class="py-2.5 px-3 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-2 bg-white text-rose-600 shadow-xs"
+      >
+        <span>Belum Dihukum</span>
+        <span
+          id="count-sanksi-belum"
+          class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700"
+          >0</span
+        >
+      </button>
+      <button
+        onclick="gantiSubTabSanksi('sudah')"
+        id="subtab-sanksi-sudah"
+        class="py-2.5 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 text-slate-500 hover:text-slate-700"
+      >
+        <span>Sudah Dihukum</span>
+        <span
+          id="count-sanksi-sudah"
+          class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-600"
+          >0</span
+        >
+      </button>
+    </div>
+  </div>
+
+  <!-- Kontainer Daftar Siswa Sanksi -->
+  <div
+    class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden"
+  >
+    <div
+      id="sanksi-list-container"
+      class="divide-y divide-slate-100 px-4"
+    ></div>
+  </div>
+</section>
